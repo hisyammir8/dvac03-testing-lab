@@ -1,4 +1,11 @@
+import re
+
 def calculate_win_rate(wins: int, losses: int) -> float:
+    if wins < 0 or losses < 0:
+        raise ValueError(
+            "Wins and losses cannot be negative"
+        )
+
     total_games = wins + losses
 
     if total_games == 0:
@@ -19,13 +26,28 @@ def calculate_rank(win_rate: float) -> str:
 
 
 def validate_player_id(player_id: str) -> bool:
-    if not player_id:
+    if not isinstance(player_id, str):
         return False
 
-    return player_id.startswith("player-")
+    return bool(
+        re.fullmatch(r"player-\d{3}", player_id)
+    )
 
 
 def build_player_profile(player: dict) -> dict:
+    required_fields = [
+        "player_id",
+        "player_name",
+        "wins",
+        "losses"
+    ]
+
+    for field in required_fields:
+        if field not in player:
+            raise ValueError(
+                f"Missing required player field: {field}"
+            )
+
     wins = player["wins"]
     losses = player["losses"]
 
